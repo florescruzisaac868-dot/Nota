@@ -1,0 +1,14 @@
+node_modules
+.vercel
+.tanstack
+artifacts
+screenshots
+.node_modules.lock
+dist
+.output
+*.log
+.DS_Store
+.env
+.env.*
+.grok/*
+!.grok/app-env.json

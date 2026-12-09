@@ -50,6 +50,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [more, setMore] = useState(false);
   const dock = LINKS.filter((l) => ["/", "/calendario", "/tareas", "/cubo"].includes(l.to));
 
+  if (path === "/") {
+    return <div className="min-h-dvh bg-bg">{children}</div>;
+  }
+
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[92px_1fr]">
       <aside className="sticky top-0 hidden h-dvh flex-col items-center gap-1 overflow-y-auto border-r border-line bg-bg/90 px-2 py-4 md:flex">

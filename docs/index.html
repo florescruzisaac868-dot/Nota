@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#090909" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="NŌTA" />
+<title>NŌTA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;560;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #090909;
+    --surface: #141412;
+    --fg: #f3efe7;
+    --muted: #8d887f;
+    --line: #2c2b28;
+    --red: #ff2d2d;
+    --ink: #1a0707;
+    --radius: 28px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    background-image: radial-gradient(#26241f 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: var(--fg);
+    font-family: Outfit, "Segoe UI", sans-serif;
+    line-height: 1.4;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+  h1, h2, .display { font-family: Syne, Outfit, sans-serif; letter-spacing: -0.04em; }
+  #app { min-height: 100dvh; padding: 18px 16px 108px; max-width: 880px; margin: 0 auto; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .brand { font-family: Syne, sans-serif; font-weight: 800; letter-spacing: 0.14em; font-size: 14px; }
+  .muted { color: var(--muted); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 28px 28px 10px 28px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card.paper {
+    background: var(--fg);
+    color: var(--bg);
+    border-radius: 10px 28px 28px 28px;
+  }
+  .card.paper .muted { color: #5c574f; }
+  .clock { font-family: Syne, sans-serif; font-weight: 800; font-size: clamp(64px, 18vw, 104px); line-height: 0.9; margin: 8px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat b { display: block; font-family: Syne, sans-serif; font-size: 28px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn, .navbtn {
+    min-height: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    padding: 0 14px;
+  }
+  .btn.primary { background: var(--red); color: var(--ink); border-color: var(--red); font-weight: 700; }
+  .btn.ghost { background: #10100e; }
+  .btn.small { min-height: 36px; padding: 0 10px; font-size: 13px; }
+  input, select, textarea {
+    width: 100%;
+    background: #0e0e0c;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 12px;
+    min-height: 44px;
+  }
+  textarea { min-height: 72px; }
+  label.field { display: block; font-size: 12px; color: var(--muted); margin: 8px 0; }
+  label.field span { display: block; margin-bottom: 4px; }
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    background: rgba(9,9,9,.94);
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+    backdrop-filter: blur(10px);
+  }
+  .dock button {
+    min-height: 58px;
+    border: 0; background: transparent; color: var(--muted); font-size: 11px;
+  }
+  .dock button.on { color: var(--fg); }
+  .more {
+    position: fixed; left: 8px; right: 8px; bottom: 74px; z-index: 19;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    background: #10100e; border: 1px solid var(--line); border-radius: 22px; padding: 10px;
+  }
+  .more button { min-height: 52px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+  .more button.on { background: var(--fg); color: var(--bg); }
+  .cal-head, .cal-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-dow { color: var(--muted); font-size: 11px; text-align: center; margin-bottom: 6px; }
+  .week { margin-bottom: 8px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .days button {
+    min-height: 36px; border: 0; background: transparent; color: var(--fg); border-radius: 10px;
+  }
+  .days button.off { color: #4e4b45; }
+  .days button.today { background: var(--fg); color: var(--bg); font-weight: 700; }
+  .days button.sel { outline: 1px solid var(--red); }
+  .lanes { position: relative; margin-top: 2px; }
+  .bar {
+    position: absolute; height: 18px; border-radius: 6px;
+    background: var(--red); color: var(--ink);
+    font-size: 11px; line-height: 18px; padding: 0 6px;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .bar.soft { background: var(--fg); color: var(--bg); }
+  .item {
+    display: flex; justify-content: space-between; gap: 8px; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .item:last-child { border-bottom: 0; }
+  .pri { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+  .pri.alta { color: var(--red); }
+  .checks { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .checks i {
+    display: block; height: 18px; border-radius: 5px; background: #22211d;
+  }
+  .checks i.on { background: var(--red); }
+  .time {
+    font-family: Syne, sans-serif; font-weight: 800;
+    font-size: clamp(56px, 16vw, 92px); text-align: center; margin: 0;
+  }
+  .pad {
+    width: 100%; min-height: 120px; border-radius: 28px;
+    border: 1px solid var(--line); background: #10100e; color: var(--fg);
+    font-size: 16px;
+  }
+  .pad.ready { background: #12331c; color: #b6f5c8; }
+  .pad.run { background: var(--fg); color: var(--bg); }
+  .pad.inspect { background: #3a1212; color: #ffd0d0; }
+  .net { display: grid; gap: 2px; justify-content: center; margin: 8px 0; }
+  .face { display: grid; grid-template-columns: repeat(3, 16px); gap: 2px; }
+  .st { width: 16px; height: 16px; border-radius: 2px; }
+  .scramble { font-size: 14px; line-height: 1.45; word-break: break-word; }
+  canvas.draw {
+    width: 100%; height: 360px; background: #f3efe7; border-radius: 18px; touch-action: none; display: block;
+  }
+  canvas.chart { width: 100%; height: 220px; display: block; background: #10100e; border-radius: 16px; }
+  .sched-wrap { overflow-x: auto; }
+  .sched { position: relative; min-width: 640px; height: 640px; }
+  .sched-cols { display: grid; grid-template-columns: 42px repeat(7, 1fr); height: 100%; }
+  .block {
+    position: absolute; background: var(--red); color: var(--ink);
+    border-radius: 8px; padding: 4px 6px; font-size: 12px; overflow: hidden;
+  }
+  .hour { position: absolute; left: 0; font-size: 10px; color: var(--muted); }
+  .hide { display: none; }
+  .listbtn { text-align: left; }
+  @media (max-width: 640px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="dock" id="dock"></nav>
+<div id="more" class="more hide"></div>
+<script>
+const KEY = "nota-html-v2";
+const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const PROMPTS = [
+  ["Gesto de mano", "Solo el contorno y la dirección del pulgar.", 1],
+  ["Taza y sombra", "Marca la elipse de la boca y una sola sombra.", 10],
+  ["Perspectiva de pasillo", "Un punto de fuga. Suelo, techo y una puerta.", 15],
+  ["Tres valores", "Solo blanco, gris medio y negro.", 20],
+  ["Caja en escorzo", "Las aristas traseras más cortas.", 8],
+  ["Ojo, solo el ojo", "Párpado, iris y un reflejo.", 10],
+  ["Zapato", "La suela en perspectiva, sin simetría falsa.", 10],
+  ["Cubo a tres cuartos", "Stickers simples, una sola luz.", 12]
+];
+const COL = { w:"#f4f1ea", y:"#f0d000", g:"#0a9a45", b:"#1450c8", r:"#d0122d", o:"#ff6a00" };
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "\u0026amp;",
+    "<": "\u0026lt;",
+    ">": "\u0026gt;",
+    '"': "\u0026quot;",
+    "'": "\u0026#39;"
+  }[c]));
+}
+function dayKey(d) {
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function parseDay(key) {
+  const [y,m,d] = String(key).split("-").map(Number);
+  return new Date(y, (m||1)-1, d||1);
+}
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function mondayIndex(d) { return (d.getDay()+6)%7; }
+function startOfWeek(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return addDays(x, -mondayIndex(x));
+}
+function hm(min) {
+  const h = Math.floor(min/60), m = min%60;
+  return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+}
+function toMin(t) {
+  const [h,m] = String(t||"0:0").split(":").map(Number);
+  return (h||0)*60+(m||0);
+}
+
+function seed() {
+  const today = new Date();
+  const k = (n) => dayKey(addDays(today, n));
+  const habits = [
+    { id: uid(), name: "Agua", logs: {} },
+    { id: uid(), name: "Cubo", logs: {} },
+    { id: uid(), name: "Dibujo", logs: {} },
+    { id: uid(), name: "Leer", logs: {} }
+  ];
+  habits.forEach((h, i) => {
+    for (let d = 20; d >= 1; d--) if ((d + i) % 3 !== 0) h.logs[k(-d)] = true;
+  });
+  const solves = [];
+  const sessionId = "s1";
+  for (let day = 11; day >= 0; day--) {
+    for (let n = 0; n < 3; n++) {
+      const at = new Date();
+      at.setDate(at.getDate() - day);
+      at.setHours(8 + n * 5, (day * 3 + n * 11) % 60, 0, 0);
+      const base = 12000 + (11 - day) * 350;
+      const ms = base + n * 1800 + ((day * 5 + n) % 4) * 400;
+      solves.push({
+        id: uid(), sessionId, puzzle: "3x3", ms,
+        penalty: day === 4 && n === 2 ? "plus2" : "ok",
+        scramble: "", at: at.toISOString(), note: ""
+      });
+    }
+  }
+  const detox = [];
+  for (let d = 10; d >= 0; d--) {
+    detox.push({
+      date: k(-d), screenMin: 80 + (d % 5) * 25, offlineMin: 40 + (d % 3) * 15,
+      socialMin: 20 + d * 3, shortsMin: 10 + (d % 4) * 8,
+      morningFree: d % 2 === 0, noBedPhone: d % 3 !== 0, logged: true
+    });
+  }
+  return {
+    events: [
+      { id: uid(), title: "Viaje corto", startDate: k(-1), endDate: k(1), allDay: true, startTime: "09:00", endTime: "18:00", repeat: "none", notes: "La barra ocupa los días seguidos." },
+      { id: uid(), title: "Foco de cubo", startDate: k(0), endDate: k(0), allDay: false, startTime: "18:30", endTime: "19:15", repeat: "weekdays", notes: "" },
+      { id: uid(), title: "Dibujo", startDate: k(0), endDate: k(14), allDay: false, startTime: "21:00", endTime: "21:20", repeat: "daily", notes: "" }
+    ],
+    blocks: [
+      { id: uid(), title: "Clase", day: 0, startMin: 8*60, endMin: 10*60 },
+      { id: uid(), title: "Cubo", day: 1, startMin: 16*60, endMin: 17*60+30 },
+      { id: uid(), title: "Dibujo", day: 2, startMin: 19*60, endMin: 20*60 },
+      { id: uid(), title: "Lectura", day: 3, startMin: 21*60, endMin: 21*60+40 },
+      { id: uid(), title: "Descanso", day: 4, startMin: 15*60, endMin: 16*60 }
+    ],
+    tasks: [
+      { id: uid(), title: "Aprender PLL de las esquinas", done: false, priority: "alta", due: k(0) },
+      { id: uid(), title: "Página de perspectiva", done: false, priority: "media", due: k(1) },
+      { id: uid(), title: "Ordenar la lista de calma", done: true, priority: "baja", due: k(-1) }
+    ],
+    habits,
+    sessionId,
+    solves,
+    inspection: true,
+    draws: [],
+    pomos: [],
+    pomo: { focus: 25, short: 5, long: 15, rounds: 4 },
+    tracks: [
+      { id: "t1", title: "Señal baja", artist: "Sala", tag: "foco" },
+      { id: "t2", title: "Rojo quieto", artist: "Sala", tag: "foco" },
+      { id: "t3", title: "Pasillo", artist: "Norte", tag: "calma" },
+      { id: "t4", title: "Sin pulgar", artist: "Norte", tag: "energia" },
+      { id: "t5", title: "Tinta", artist: "Mesa", tag: "calma" },
+      { id: "t6", title: "Madrugada", artist: "Mesa", tag: "noche" }
+    ],
+    playlists: [
+      { id: "p1", name: "Foco", trackIds: ["t1", "t2", "t4"] },
+      { id: "p2", name: "Calma", trackIds: ["t3", "t5", "t6"] }
+    ],
+    detox,
+    detoxGoal: 180,
+    listenMin: {}
+  };
+}
+
+let db;
+try {
+  db = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (!db || !Array.isArray(db.events)) db = seed();
+} catch { db = seed(); }
+function save() { localStorage.setItem(KEY, JSON.stringify(db)); }
+
+let view = "hoy";
+let moreOpen = false;
+let cursor = new Date();
+let focusDay = dayKey(new Date());
+let playlistId = "p1";
+
+const cube = {
+  phase: "idle",
+  arm: false,
+  t0: 0,
+  i0: 0,
+  penalty: "ok",
+  scramble: "",
+  stickers: null,
+  raf: 0
+};
+
+const pomo = { phase: "focus", left: 25 * 60, running: false, round: 1, raf: 0, acc: 0, last: 0 };
+
+const draw = { strokes: [], current: null, color: "#141412", size: 3, eraser: false, started: 0 };
+
+function occursOn(ev, day) {
+  const key = dayKey(day);
+  if (key < ev.startDate) return false;
+  if (ev.repeat === "none") return key <= (ev.endDate || ev.startDate);
+  if (ev.endDate && key > ev.endDate) return false;
+  if (ev.repeat === "daily") return true;
+  if (ev.repeat === "weekdays") { const w = day.getDay(); return w !== 0 && w !== 6; }
+  if (ev.repeat === "weekly") return day.getDay() === parseDay(ev.startDate).getDay();
+  return false;
+}
+function weekSpans(events, weekStart) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const raw = [];
+  for (const ev of events) {
+    let run = -1;
+    const flush = (end) => {
+      if (run < 0) return;
+      if (end > run || ev.allDay) raw.push({ event: ev, startCol: run, endCol: end });
+      run = -1;
+    };
+    for (let i = 0; i < 7; i++) {
+      const on = occursOn(ev, days[i]);
+      if (on && run < 0) run = i;
+      if (!on && run >= 0) flush(i - 1);
+    }
+    if (run >= 0) flush(6);
+  }
+  raw.sort((a, b) => a.startCol - b.startCol || b.endCol - a.endCol);
+  const lanes = [];
+  return raw.map((item) => {
+    let lane = lanes.findIndex((row) => !row.some((o) => !(item.endCol < o.startCol || item.startCol > o.endCol)));
+    if (lane < 0) { lane = lanes.length; lanes.push([]); }
+    const span = { ...item, lane };
+    lanes[lane].push(span);
+    return span;
+  });
+}
+
+function solvedCube() {
+  const out = [];
+  const faces = [
+    { n: [0,1,0], c: "w", axis: "y" }, { n: [0,-1,0], c: "y", axis: "y" },
+    { n: [0,0,1], c: "g", axis: "z" }, { n: [0,0,-1], c: "b", axis: "z" },
+    { n: [1,0,0], c: "r", axis: "x" }, { n: [-1,0,0], c: "o", axis: "x" }
+  ];
+  for (const f of faces) {
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const s = { x:0,y:0,z:0, nx:f.n[0], ny:f.n[1], nz:f.n[2], c:f.c };
+      if (f.axis === "y") { s.y = f.n[1]; s.x = a; s.z = b; }
+      else if (f.axis === "z") { s.z = f.n[2]; s.x = a; s.y = b; }
+      else { s.x = f.n[0]; s.y = b; s.z = a; }
+      out.push(s);
+    }
+  }
+  return out;
+}
+const ROT = {
+  R: (x,y,z) => [x, z, -y],
+  L: (x,y,z) => [x, -z, y],
+  U: (x,y,z) => [z, y, -x],
+  D: (x,y,z) => [-z, y, x],
+  F: (x,y,z) => [y, -x, z],
+  B: (x,y,z) => [-y, x, z]
+};
+const MASK = {
+  R: (s) => s.x === 1, L: (s) => s.x === -1, U: (s) => s.y === 1,
+  D: (s) => s.y === -1, F: (s) => s.z === 1, B: (s) => s.z === -1
+};
+function applyAlg(stickers, alg) {
+  let s = stickers.map((x) => ({ ...x }));
+  for (const raw of alg.split(/\s+/)) {
+    const m = raw.match(/^([URFDLB])(2'|2|'|’)?$/);
+    if (!m || !ROT[m[1]]) continue;
+    const mod = m[2] || "";
+    const times = mod === "2" || mod === "2'" ? 2 : mod === "'" || mod === "’" ? 3 : 1;
+    for (let n = 0; n < times; n++) {
+      s = s.map((st) => {
+        if (!MASK[m[1]](st)) return st;
+        const fn = ROT[m[1]];
+        const [x,y,z] = fn(st.x, st.y, st.z);
+        const [nx,ny,nz] = fn(st.nx, st.ny, st.nz);
+        return { ...st, x, y, z, nx, ny, nz };
+      });
+    }
+  }
+  return s;
+}
+function toNet(stickers) {
+  const g = () => [["","",""],["","",""],["","",""]];
+  const net = { U:g(), L:g(), F:g(), R:g(), B:g(), D:g() };
+  for (const s of stickers) {
+    if (s.ny === 1) net.U[s.z+1][s.x+1] = s.c;
+    else if (s.ny === -1) net.D[1-s.z][s.x+1] = s.c;
+    else if (s.nz === 1) net.F[1-s.y][s.x+1] = s.c;
+    else if (s.nx === 1) net.R[1-s.y][1-s.z] = s.c;
+    else if (s.nx === -1) net.L[1-s.y][s.z+1] = s.c;
+    else if (s.nz === -1) net.B[1-s.y][1-s.x] = s.c;
+  }
+  return net;
+}
+function faceHtml(grid) {
+  return `<div class="face">${grid.flat().map((c) => `<i class="st" style="background:${COL[c]||"#333"}"></i>`).join("")}</div>`;
+}
+function netHtml(stickers) {
+  const n = toNet(stickers);
+  return `<div class="net">
+    <div style="display:grid;grid-template-columns:repeat(4,52px);gap:4px;justify-content:center">
+      <div></div>${faceHtml(n.U)}<div></div><div></div>
+      ${faceHtml(n.L)}${faceHtml(n.F)}${faceHtml(n.R)}${faceHtml(n.B)}
+      <div></div>${faceHtml(n.D)}<div></div><div></div>
+    </div>
+  </div>`;
+}
+function scramble() {
+  const faces = ["R","L","U","D","F","B"];
+  const mods = ["", "'", "2"];
+  const opp = { U:"D", D:"U", R:"L", L:"R", F:"B", B:"F" };
+  const out = [];
+  let prev = "", prev2 = "";
+  while (out.length < 20) {
+    const f = faces[Math.floor(Math.random()*6)];
+    if (f === prev) continue;
+    if (opp[f] === prev && f === prev2) continue;
+    out.push(f + mods[Math.floor(Math.random()*3)]);
+    prev2 = prev; prev = f;
+  }
+  return out.join(" ");
+}
+function freshScramble() {
+  cube.scramble = scramble();
+  cube.stickers = applyAlg(solvedCube(), cube.scramble);
+}
+function effectiveMs(s) {
+  if (s.penalty === "dnf") return null;
+  return s.ms + (s.penalty === "plus2" ? 2000 : 0);
+}
+function formatMs(ms) {
+  if (ms == null || !Number.isFinite(ms)) return "—";
+  const total = Math.max(0, ms) / 1000;
+  const m = Math.floor(total / 60);
+  const s = (total - m * 60).toFixed(2);
+  const [w, f] = s.split(".");
+  const whole = m > 0 && w.length < 2 ? w.padStart(2,"0") : w;
+  return m > 0 ? `${m}:${whole}.${f}` : `${whole}.${f}`;
+}
+function fmtSolve(s) { return s.penalty === "dnf" ? "DNF" : formatMs(effectiveMs(s)); }
+function average(list, n) {
+  if (list.length < n) return null;
+  const slice = list.slice(0, n);
+  const times = slice.map(effectiveMs);
+  const dnfs = times.filter((t) => t == null).length;
+  if (dnfs > 1) return null;
+  const nums = times.map((t) => (t == null ? Infinity : t)).sort((a,b) => a-b);
+  const kept = nums.slice(1, -1);
+  if (!kept.length || kept.some((t) => !Number.isFinite(t))) return null;
+  return kept.reduce((a,b) => a+b, 0) / kept.length;
+}
+function sessionSolves() {
+  return db.solves.filter((s) => s.sessionId === db.sessionId).slice().sort((a,b) => +new Date(b.at) - +new Date(a.at));
+}
+
+const NAV = [
+  ["hoy", "Hoy"], ["agenda", "Agenda"], ["tareas", "Tareas"], ["cubo", "Cubo"]
+];
+const MORE = [
+  ["horario", "Horario"], ["habitos", "Hábitos"], ["dibujo", "Dibujo"],
+  ["foco", "Foco"], ["musica", "Música"], ["datos", "Datos"]
+];
+
+function setView(v) {
+  view = v;
+  moreOpen = false;
+  if (v === "cubo" && !cube.scramble) freshScramble();
+  if (v === "dibujo") draw.started = Date.now();
+  render();
+}
+
+function clockStr(d) {
+  return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+
+function viewHoy() {
+  const now = new Date();
+  const hour = now.getHours();
+  const greet = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+  const key = dayKey(now);
+  const open = db.tasks.filter((t) => !t.done);
+  const habits = db.habits.filter((h) => h.logs[key]).length;
+  const pomos = db.pomos.filter((p) => dayKey(new Date(p.at)) === key);
+  const focus = pomos.reduce((a,p) => a + p.minutes, 0);
+  const next = nextEvent(now);
+  return `
+    <div class="card paper">
+      <div class="row" style="justify-content:space-between"><span>${greet}</span><span class="muted">${esc(now.toLocaleDateString("es",{weekday:"long", day:"numeric", month:"long"}))}</span></div>
+      <p class="clock" id="clock">${clockStr(now)}</p>
+      <p class="muted" style="margin:0">Un archivo. Agenda, cubo, dibujo y foco, sin instalar nada.</p>
+    </div>
+    <div class="grid2">
+      <button class="card listbtn" data-go="agenda"><span class="muted">Siguiente</span><b class="display" style="display:block;font-size:26px;margin-top:8px">${next ? esc(next.title) : "Nada pendiente"}</b><span class="muted">${next ? esc(next.when) : "Añade un bloque en Agenda"}</span></button>
+      <div class="card"><div class="grid2">
+        <div class="stat"><b>${open.length}</b><span class="muted">tareas</span></div>
+        <div class="stat"><b>${habits}/${db.habits.length}</b><span class="muted">hábitos</span></div>
+        <div class="stat"><b>${focus}</b><span class="muted">min foco</span></div>
+        <div class="stat"><b>${sessionSolves().length}</b><span class="muted">solves</span></div>
+      </div></div>
+    </div>
+    <p class="muted" style="font-size:13px">En el teléfono abre esta página en Safari o Chrome y elige Añadir a pantalla de inicio. No hace falta suscripción.</p>`;
+}
+function nextEvent(from) {
+  for (let i = 0; i < 40; i++) {
+    const day = addDays(from, i);
+    const hits = db.events.filter((ev) => occursOn(ev, day));
+    if (!hits.length) continue;
+    const ev = hits[0];
+    const when = i === 0 ? "Hoy" : day.toLocaleDateString("es", { weekday:"short", day:"numeric" });
+    return { title: ev.title, when: ev.allDay ? when + " · todo el día" : when + " · " + ev.startTime };
+  }
+  return null;
+}
+
+function viewAgenda() {
+  const y = cursor.getFullYear(), m = cursor.getMonth();
+  const first = new Date(y, m, 1);
+  const pad = mondayIndex(first);
+  const start = addDays(first, -pad);
+  let html = `<div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <button class="btn" data-act="month" data-dir="-1">←</button>
+      <h2 style="margin:0;text-transform:capitalize">${MONTHS[m]} ${y}</h2>
+      <button class="btn" data-act="month" data-dir="1">→</button>
+    </div>
+    <div class="cal-dow">${DAYS.map((d) => `<span>${d}</span>`).join("")}</div>`;
+  for (let w = 0; w < 6; w++) {
+    const weekStart = addDays(start, w * 7);
+    const spans = weekSpans(db.events, weekStart);
+    const lanes = spans.reduce((n, s) => Math.max(n, s.lane + 1), 0);
+    html += `<div class="week"><div class="days">`;
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(weekStart, i);
+      const key = dayKey(d);
+      const cls = [d.getMonth() !== m ? "off" : "", key === dayKey(new Date()) ? "today" : "", key === focusDay ? "sel" : ""].filter(Boolean).join(" ");
+      html += `<button class="${cls}" data-act="day" data-day="${key}">${d.getDate()}</button>`;
+    }
+    html += `</div><div class="lanes" style="height:${Math.max(lanes, 0) * 22}px">`;
+    for (const s of spans) {
+      const left = (s.startCol / 7) * 100;
+      const width = ((s.endCol - s.startCol + 1) / 7) * 100;
+      html += `<button class="bar ${s.event.allDay ? "" : "soft"}" style="left:${left}%;width:calc(${width}% - 4px);top:${s.lane * 22}px" data-act="edit-ev" data-id="${s.event.id}">${esc(s.event.title)}</button>`;
+    }
+    html += `</div></div>`;
+  }
+  const day = parseDay(focusDay);
+  const list = db.events.filter((ev) => occursOn(ev, day));
+  html += `<div class="card"><h2 style="margin:0 0 8px">${esc(day.toLocaleDateString("es",{weekday:"long", day:"numeric", month:"long"}))}</h2>`;
+  if (!list.length) html += `<p class="muted">Sin eventos. Si el fin es un día posterior, la barra se alarga.</p>`;
+  for (const ev of list) {
+    const when = ev.allDay ? "Todo el día" : esc(ev.startTime + "–" + ev.endTime);
+    const span = ev.startDate === ev.endDate ? esc(ev.startDate.slice(5)) : esc(ev.startDate.slice(5) + " → " + ev.endDate.slice(5));
+    const rep = { none: "una vez", daily: "cada día", weekdays: "entre semana", weekly: "cada semana" }[ev.repeat] || ev.repeat;
+    html += `<div class="item"><div><b>${esc(ev.title)}</b><div class="muted">${when}<br>${span} · ${esc(rep)}</div></div>
+      <button class="btn small" data-act="del-ev" data-id="${ev.id}">Quitar</button></div>`;
+  }
+  html += `<form data-form="event" style="margin-top:8px">
+      <label class="field"><span>Título</span><input name="title" required placeholder="Bloque, viaje, clase" /></label>
+      <div class="grid2">
+        <label class="field"><span>Desde</span><input type="date" name="start" value="${focusDay}" /></label>
+        <label class="field"><span>Hasta</span><input type="date" name="end" value="${focusDay}" /></label>
+      </div>
+      <div class="grid2">
+        <label class="field"><span>Empieza</span><input type="time" name="startTime" value="09:00" /></label>
+        <label class="field"><span>Termina</span><input type="time" name="endTime" value="10:00" /></label>
+      </div>
+      <label class="field"><span>Repetición</span>
+        <select name="repeat"><option value="none">No se repite</option><option value="daily">Cada día</option><option value="weekdays">Entre semana</option><option value="weekly">Cada semana</option></select>
+      </label>
+      <label class="row"><input type="checkbox" name="allDay" style="width:auto" checked /> Todo el día</label>
+      <button class="btn primary" type="submit">Añadir a la agenda</button>
+    </form></div>`;
+  return html;
+}
+
+function viewHorario() {
+  const startH = 7, endH = 22, px = 40;
+  const height = (endH - startH) * px;
+  let cols = "";
+  for (const b of db.blocks) {
+    const top = ((b.startMin - startH * 60) / 60) * px;
+    const h = Math.max(22, ((b.endMin - b.startMin) / 60) * px);
+    const left = `calc(42px + (100% - 42px) * ${b.day} / 7 + 2px)`;
+    const width = `calc((100% - 42px) / 7 - 4px)`;
+    cols += `<button class="block" style="top:${top}px;height:${h}px;left:${left};width:${width}" data-act="del-block" data-id="${b.id}">${esc(b.title)}<br>${hm(b.startMin)}</button>`;
+  }
+  let hours = "";
+  for (let h = startH; h <= endH; h++) hours += `<div class="hour" style="top:${(h-startH)*px}px">${h}</div>`;
+  const opts = DAYS.map((d, i) => `<option value="${i}">${d}</option>`).join("");
+  return `<h2 style="margin-top:0">Horario</h2>
+    <div class="sched-wrap card"><div class="sched" style="height:${height}px">${hours}
+      <div class="sched-cols" style="height:100%">${Array.from({length:8}, () => `<div style="border-left:1px solid var(--line)"></div>`).join("")}</div>
+      ${cols}
+    </div></div>
+    <form class="card" data-form="block">
+      <label class="field"><span>Bloque</span><input name="title" required placeholder="Estudio, clase, cubo" /></label>
+      <label class="field"><span>Día</span><select name="day">${opts}</select></label>
+      <div class="grid2">
+        <label class="field"><span>Desde</span><input type="time" name="start" value="16:00" /></label>
+        <label class="field"><span>Hasta</span><input type="time" name="end" value="17:00" /></label>
+      </div>
+      <button class="btn primary" type="submit">Poner en la semana</button>
+      <p class="muted">Toca un bloque para quitarlo.</p>
+    </form>`;
+}
+
+function viewTareas() {
+  const items = db.tasks.slice().sort((a,b) => Number(a.done) - Number(b.done) || a.due.localeCompare(b.due));
+  const rows = items.map((t) => `<div class="item">
+      <label class="row" style="flex:1"><input type="checkbox" data-act="task" data-id="${t.id}" ${t.done ? "checked" : ""} style="width:auto" />
+        <span style="${t.done ? "text-decoration:line-through;color:var(--muted)" : ""}">${esc(t.title)}</span></label>
+      <span class="pri ${t.priority}">${t.priority}</span>
+      <button class="btn small" data-act="del-task" data-id="${t.id}">×</button>
+    </div>`).join("");
+  return `<h2 style="margin-top:0">Tareas</h2><div class="card">${rows || "<p class='muted'>Lista vacía.</p>"}</div>
+    <form class="card" data-form="task">
+      <label class="field"><span>Qué hay que hacer</span><input name="title" required /></label>
+      <div class="grid2">
+        <label class="field"><span>Prioridad</span><select name="priority"><option value="alta">Alta</option><option value="media" selected>Media</option><option value="baja">Baja</option></select></label>
+        <label class="field"><span>Fecha</span><input type="date" name="due" value="${dayKey(new Date())}" /></label>
+      </div>
+      <button class="btn primary" type="submit">Añadir tarea</button>
+    </form>`;
+}
+
+function viewHabitos() {
+  const today = dayKey(new Date());
+  const cards = db.habits.map((h) => {
+    const dots = [];
+    let streak = 0;
+    for (let i = 0; i < 28; i++) {
+      const on = !!h.logs[dayKey(addDays(new Date(), -27 + i))];
+      dots.push(`<i class="${on ? "on" : ""}"></i>`);
+    }
+    for (let i = 0; i < 60; i++) {
+      if (h.logs[dayKey(addDays(new Date(), -i))]) streak++;
+      else break;
+    }
+    return `<div class="card"><div class="row" style="justify-content:space-between">
+        <b>${esc(h.name)}</b><span class="muted">${streak} días</span></div>
+      <div class="checks" style="margin:10px 0">${dots.join("")}</div>
+      <button class="btn ${h.logs[today] ? "primary" : ""}" data-act="habit" data-id="${h.id}">${h.logs[today] ? "Hecho hoy" : "Marcar hoy"}</button>
+      <button class="btn small" data-act="del-habit" data-id="${h.id}">Quitar</button>
+    </div>`;
+  }).join("");
+  return `<h2 style="margin-top:0">Hábitos</h2>${cards}
+    <form class="card" data-form="habit"><label class="field"><span>Nuevo hábito</span><input name="name" required placeholder="Caminar, agua, cubo" /></label>
+    <button class="btn primary" type="submit">Añadir</button></form>`;
+}
+
+function viewCubo() {
+  if (!cube.scramble) freshScramble();
+  const solves = sessionSolves();
+  const ao5 = average(solves, 5);
+  const ao12 = average(solves, 12);
+  const best = solves.map(effectiveMs).filter((t) => t != null);
+  const pb = best.length ? Math.min(...best) : null;
+  const rows = solves.slice(0, 12).map((s, i) => `<div class="item"><span class="muted">${solves.length - i}</span><b>${fmtSolve(s)}</b><span class="muted">${esc(s.penalty === "ok" ? "" : s.penalty)}</span>
+      <button class="btn small" data-act="del-solve" data-id="${s.id}">×</button></div>`).join("");
+  return `<h2 style="margin-top:0">Cubo</h2>
+    <p class="scramble">${esc(cube.scramble)}</p>
+    ${netHtml(cube.stickers)}
+    <p class="time" id="time">${cube.phase === "run" ? "0.00" : "0.00"}</p>
+    <p class="muted" id="phase" style="text-align:center">Mantén el botón para armar. Suelta para empezar.</p>
+    <button class="pad" id="pad" type="button">Listo</button>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" data-act="pen" data-pen="ok">OK</button>
+      <button class="btn" data-act="pen" data-pen="plus2">+2</button>
+      <button class="btn" data-act="pen" data-pen="dnf">DNF</button>
+      <button class="btn" data-act="new-scramble">Otra mezcla</button>
+      <label class="row"><input type="checkbox" data-act="inspect" ${db.inspection ? "checked" : ""} style="width:auto" /> Inspección 15 s</label>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card stat"><b>${formatMs(pb)}</b><span class="muted">mejor</span></div>
+      <div class="card stat"><b>${formatMs(ao5)}</b><span class="muted">ao5</span></div>
+      <div class="card stat"><b>${formatMs(ao12)}</b><span class="muted">ao12</span></div>
+      <div class="card stat"><b>${solves.length}</b><span class="muted">solves</span></div>
+    </div>
+    <div class="card">${rows || "<p class='muted'>Aún no hay solves en esta sesión.</p>"}</div>`;
+}
+
+function viewDibujo() {
+  const p = PROMPTS[Math.floor((Date.now() / 86400000)) % PROMPTS.length];
+  const logs = (db.draws || []).slice(0, 6).map((d) => `<div class="item"><div><b>${esc(d.prompt)}</b><div class="muted">${d.minutes} min · ${esc(dayKey(new Date(d.at)))}</div></div></div>`).join("");
+  return `<h2 style="margin-top:0">Dibujo</h2>
+    <div class="card paper"><b>${esc(p[0])}</b><p style="margin:6px 0">${esc(p[1])}</p><span class="muted">${p[2]} min</span></div>
+    <canvas class="draw" id="draw" width="800" height="720"></canvas>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" data-act="tool" data-tool="pen">Lápiz</button>
+      <button class="btn" data-act="tool" data-tool="eraser">Goma</button>
+      <input type="color" id="ink" value="#141412" style="width:54px;padding:4px" />
+      <button class="btn" data-act="undo">Deshacer</button>
+      <button class="btn" data-act="clear">Limpiar</button>
+      <button class="btn primary" data-act="save-draw">Guardar sesión</button>
+    </div>
+    <div class="card">${logs || "<p class='muted'>Las sesiones guardadas aparecen aquí.</p>"}</div>`;
+}
+
+function viewFoco() {
+  const label = pomo.phase === "focus" ? "Foco" : pomo.phase === "short" ? "Descanso" : "Descanso largo";
+  const m = Math.floor(pomo.left / 60), s = pomo.left % 60;
+  const today = db.pomos.filter((p) => dayKey(new Date(p.at)) === dayKey(new Date()));
+  const mins = today.reduce((a,p) => a+p.minutes, 0);
+  return `<h2 style="margin-top:0">Foco</h2>
+    <div class="card" style="text-align:center">
+      <p class="muted" id="pomo-label">${label} · ronda ${pomo.round}</p>
+      <p class="time" id="pomo">${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" data-act="pomo-toggle">${pomo.running ? "Pausa" : "Empezar"}</button>
+        <button class="btn" data-act="pomo-skip">Saltar</button>
+        <button class="btn" data-act="pomo-reset">Reiniciar</button>
+      </div>
+    </div>
+    <form class="card" data-form="pomo">
+      <div class="grid2">
+        <label class="field"><span>Foco (min)</span><input type="number" min="1" max="90" name="focus" value="${db.pomo.focus}" /></label>
+        <label class="field"><span>Descanso</span><input type="number" min="1" max="30" name="short" value="${db.pomo.short}" /></label>
+        <label class="field"><span>Largo</span><input type="number" min="1" max="40" name="long" value="${db.pomo.long}" /></label>
+        <label class="field"><span>Rondas</span><input type="number" min="2" max="8" name="rounds" value="${db.pomo.rounds}" /></label>
+      </div>
+      <button class="btn" type="submit">Guardar tiempos</button>
+    </form>
+    <p class="muted">Hoy: ${mins} min en ${today.length} ciclos.</p>`;
+}
+
+function trackById(id) { return db.tracks.find((t) => t.id === id); }
+function viewMusica() {
+  const pl = db.playlists.find((p) => p.id === playlistId) || db.playlists[0];
+  playlistId = pl.id;
+  const tabs = db.playlists.map((p) => `<button class="btn ${p.id===pl.id?"primary":""}" data-act="pl" data-id="${p.id}">${esc(p.name)}</button>`).join("");
+  const rows = pl.trackIds.map((id, i) => {
+    const t = trackById(id);
+    if (!t) return "";
+    return `<div class="item"><div><b>${i+1}. ${esc(t.title)}</b><div class="muted">${esc(t.artist)} · ${esc(t.tag)}</div></div>
+      <button class="btn small" data-act="up" data-i="${i}">↑</button>
+      <button class="btn small" data-act="down" data-i="${i}">↓</button>
+      <button class="btn small" data-act="unqueue" data-i="${i}">×</button></div>`;
+  }).join("");
+  const lib = db.tracks.map((t) => `<button class="btn small" data-act="queue" data-id="${t.id}">+ ${esc(t.title)}</button>`).join(" ");
+  const detox = ensureDetox();
+  const listen = db.listenMin[dayKey(new Date())] || 0;
+  return `<h2 style="margin-top:0">Música y desintoxicación</h2>
+    <p class="muted">Ordena la lista. NŌTA no reproduce canciones con copyright: cuenta el tiempo que pasas escuchando fuera de la pantalla.</p>
+    <div class="row">${tabs}</div>
+    <div class="card">${rows || "<p class='muted'>Lista vacía.</p>"}</div>
+    <div class="card"><p class="muted">Biblioteca</p><div class="row">${lib}</div>
+      <form data-form="track" class="grid2" style="margin-top:8px">
+        <label class="field"><span>Pieza</span><input name="title" required /></label>
+        <label class="field"><span>De</span><input name="artist" placeholder="Artista" /></label>
+        <button class="btn" type="submit">Añadir a la biblioteca</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Hoy fuera de la pantalla</h2>
+      <p>Escucha registrada: <b id="listen">${listen}</b> min</p>
+      <button class="btn primary" data-act="listen">Sumar 15 min de escucha</button>
+      <label class="field"><span>Pantalla ${detox.screenMin} min (meta ${db.detoxGoal})</span>
+        <input type="range" min="0" max="600" value="${detox.screenMin}" data-act="screen" /></label>
+      <label class="field"><span>Sin teléfono ${detox.offlineMin} min</span>
+        <input type="range" min="0" max="600" value="${detox.offlineMin}" data-act="offline" /></label>
+      <label class="row"><input type="checkbox" data-act="morning" ${detox.morningFree?"checked":""} style="width:auto" /> Mañana sin redes</label>
+      <label class="row"><input type="checkbox" data-act="bed" ${detox.noBedPhone?"checked":""} style="width:auto" /> Sin teléfono en la cama</label>
+    </div>`;
+}
+function ensureDetox() {
+  const key = dayKey(new Date());
+  let d = db.detox.find((x) => x.date === key);
+  if (!d) {
+    d = { date: key, screenMin: 90, offlineMin: 0, socialMin: 0, shortsMin: 0, morningFree: false, noBedPhone: false, logged: true };
+    db.detox.push(d);
+  }
+  return d;
+}
+
+function viewDatos() {
+  return `<h2 style="margin-top:0">Datos</h2>
+    <div class="card"><p class="muted">Velas de tus solves: apertura primera, cierre última, mecha el mejor y el peor del día.</p>
+      <canvas class="chart" id="candles" width="800" height="440"></canvas></div>
+    <div class="card"><p class="muted">Minutos de pantalla, últimos días.</p>
+      <canvas class="chart" id="bars" width="800" height="360"></canvas></div>
+    <div class="row">
+      <button class="btn" data-act="export">Descargar datos</button>
+      <label class="btn">Importar<input type="file" id="import" accept="application/json" hidden /></label>
+      <button class="btn" data-act="reset">Borrar todo</button>
+    </div>`;
+}
+
+const VIEWS = { hoy: viewHoy, agenda: viewAgenda, horario: viewHorario, tareas: viewTareas, habitos: viewHabitos, cubo: viewCubo, dibujo: viewDibujo, foco: viewFoco, musica: viewMusica, datos: viewDatos };
+
+function renderNav() {
+  document.getElementById("dock").innerHTML = NAV.map(([id, label]) =>
+    `<button type="button" data-go="${id}" class="${view===id?"on":""}">${label}</button>`
+  ).join("") + `<button type="button" data-act="more" class="${moreOpen?"on":""}">Más</button>`;
+  const box = document.getElementById("more");
+  box.className = moreOpen ? "more" : "more hide";
+  box.innerHTML = MORE.map(([id, label]) => `<button type="button" data-go="${id}" class="${view===id?"on":""}">${label}</button>`).join("");
+}
+
+function render() {
+  document.getElementById("app").innerHTML = `<div class="top"><span class="brand">NŌTA</span><span class="muted">${esc(MORE.concat(NAV).find((x)=>x[0]===view)?.[1] || "")}</span></div>` + VIEWS[view]();
+  renderNav();
+  bind();
+  if (view === "dibujo") initDraw();
+  if (view === "datos") initCharts();
+  tickLabels();
+}
+
+function bind() {
+  document.getElementById("app").onclick = onClick;
+  document.getElementById("dock").onclick = onClick;
+  document.getElementById("more").onclick = onClick;
+  document.querySelectorAll("form").forEach((f) => f.addEventListener("submit", onSubmit));
+  document.querySelectorAll("input[type=checkbox][data-act=task]").forEach((el) => el.addEventListener("change", () => {
+    const t = db.tasks.find((x) => x.id === el.dataset.id);
+    if (t) { t.done = el.checked; save(); render(); }
+  }));
+  const ins = document.querySelector("[data-act=inspect]");
+  if (ins) ins.addEventListener("change", () => { db.inspection = ins.checked; save(); });
+  document.querySelectorAll("[data-act=screen],[data-act=offline]").forEach((el) => el.addEventListener("input", () => {
+    const d = ensureDetox();
+    if (el.dataset.act === "screen") d.screenMin = Number(el.value);
+    else d.offlineMin = Number(el.value);
+    save();
+  }));
+  document.querySelectorAll("[data-act=morning],[data-act=bed]").forEach((el) => el.addEventListener("change", () => {
+    const d = ensureDetox();
+    if (el.dataset.act === "morning") d.morningFree = el.checked;
+    else d.noBedPhone = el.checked;
+    save(); render();
+  }));
+  const imp = document.getElementById("import");
+  if (imp) imp.addEventListener("change", async () => {
+    const file = imp.files && imp.files[0];
+    if (!file) return;
+    try {
+      const next = JSON.parse(await file.text());
+      if (!next || !Array.isArray(next.events)) throw new Error("formato");
+      db = next; save(); render();
+    } catch { alert("Ese archivo no es una copia de NŌTA."); }
+  });
+  const ink = document.getElementById("ink");
+  if (ink) ink.addEventListener("input", () => { draw.color = ink.value; draw.eraser = false; });
+  const pad = document.getElementById("pad");
+  if (pad) {
+    pad.onpointerdown = onPadDown;
+    pad.onpointerup = onPadUp;
+    pad.onpointercancel = onPadUp;
+  }
+}
+
+function onClick(e) {
+  const go = e.target.closest("[data-go]");
+  if (go) { setView(go.dataset.go); return; }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === "more") { moreOpen = !moreOpen; renderNav(); return; }
+  if (act === "month") { cursor = new Date(cursor.getFullYear(), cursor.getMonth()+Number(b.dataset.dir), 1); render(); return; }
+  if (act === "day") { focusDay = b.dataset.day; render(); return; }
+  if (act === "del-ev") { db.events = db.events.filter((x) => x.id !== b.dataset.id); save(); render(); return; }
+  if (act === "edit-ev") { const ev = db.events.find((x) => x.id === b.dataset.id); if (ev) { focusDay = ev.startDate; render(); } return; }
+  if (act === "del-block") { db.blocks = db.blocks.filter((x) => x.id !== b.dataset.id); save(); render(); return; }
+  if (act === "del-task") { db.tasks = db.tasks.filter((x) => x.id !== b.dataset.id); save(); render(); return; }
+  if (act === "habit") {
+    const h = db.habits.find((x) => x.id === b.dataset.id);
+    const k = dayKey(new Date());
+    if (h) h.logs[k] = !h.logs[k];
+    save(); render(); return;
+  }
+  if (act === "del-habit") { db.habits = db.habits.filter((x) => x.id !== b.dataset.id); save(); render(); return; }
+  if (act === "pen") { cube.penalty = b.dataset.pen; return; }
+  if (act === "new-scramble") { if (cube.phase !== "run") { freshScramble(); render(); } return; }
+  if (act === "del-solve") { db.solves = db.solves.filter((x) => x.id !== b.dataset.id); save(); render(); return; }
+  if (act === "tool") { draw.eraser = b.dataset.tool === "eraser"; return; }
+  if (act === "undo") { draw.strokes.pop(); paintDraw(); return; }
+  if (act === "clear") { draw.strokes = []; paintDraw(); return; }
+  if (act === "save-draw") {
+    const p = PROMPTS[Math.floor((Date.now() / 86400000)) % PROMPTS.length];
+    const minutes = Math.max(1, Math.round((Date.now() - (draw.started || Date.now())) / 60000));
+    db.draws.unshift({ id: uid(), prompt: p[0], minutes, at: new Date().toISOString() });
+    save(); render(); return;
+  }
+  if (act === "pomo-toggle") { togglePomo(); return; }
+  if (act === "pomo-skip") { skipPomo(); return; }
+  if (act === "pomo-reset") { resetPomo(); return; }
+  if (act === "pl") { playlistId = b.dataset.id; render(); return; }
+  if (act === "up" || act === "down") {
+    const pl = db.playlists.find((p) => p.id === playlistId);
+    const i = Number(b.dataset.i);
+    const j = act === "up" ? i - 1 : i + 1;
+    if (pl && j >= 0 && j < pl.trackIds.length) {
+      const [it] = pl.trackIds.splice(i, 1);
+      pl.trackIds.splice(j, 0, it);
+      save(); render();
+    }
+    return;
+  }
+  if (act === "unqueue") {
+    const pl = db.playlists.find((p) => p.id === playlistId);
+    if (pl) pl.trackIds.splice(Number(b.dataset.i), 1);
+    save(); render(); return;
+  }
+  if (act === "queue") {
+    const pl = db.playlists.find((p) => p.id === playlistId);
+    if (pl && !pl.trackIds.includes(b.dataset.id)) pl.trackIds.push(b.dataset.id);
+    save(); render(); return;
+  }
+  if (act === "listen") {
+    const k = dayKey(new Date());
+    db.listenMin[k] = (db.listenMin[k] || 0) + 15;
+    const d = ensureDetox();
+    d.offlineMin += 15;
+    save(); render(); return;
+  }
+  if (act === "export") {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "nota.json";
+    a.click();
+    return;
+  }
+  if (act === "reset") {
+    if (confirm("¿Borrar agenda, solves y el resto de este teléfono?")) {
+      db = seed(); save(); cube.scramble = ""; render();
+    }
+  }
+}
+
+function onSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form).entries());
+  if (form.dataset.form === "event") {
+    const start = data.start || focusDay;
+    let end = data.end || start;
+    if (end < start) end = start;
+    db.events.push({
+      id: uid(), title: data.title.trim(), startDate: start, endDate: end,
+      allDay: form.querySelector("[name=allDay]").checked,
+      startTime: data.startTime || "09:00", endTime: data.endTime || "10:00",
+      repeat: data.repeat || "none", notes: ""
+    });
+    focusDay = start;
+  } else if (form.dataset.form === "block") {
+    const a = toMin(data.start), b = toMin(data.end);
+    if (b <= a) return;
+    db.blocks.push({ id: uid(), title: data.title.trim(), day: Number(data.day), startMin: a, endMin: b });
+  } else if (form.dataset.form === "task") {
+    db.tasks.push({ id: uid(), title: data.title.trim(), done: false, priority: data.priority, due: data.due || dayKey(new Date()) });
+  } else if (form.dataset.form === "habit") {
+    db.habits.push({ id: uid(), name: data.name.trim(), logs: {} });
+  } else if (form.dataset.form === "pomo") {
+    db.pomo = { focus: +data.focus || 25, short: +data.short || 5, long: +data.long || 15, rounds: +data.rounds || 4 };
+    if (!pomo.running) pomo.left = db.pomo.focus * 60;
+  } else if (form.dataset.form === "track") {
+    const id = uid();
+    db.tracks.push({ id, title: data.title.trim(), artist: (data.artist || "Sala").trim(), tag: "foco" });
+    const pl = db.playlists.find((p) => p.id === playlistId);
+    if (pl) pl.trackIds.push(id);
+  }
+  save();
+  render();
+}
+
+let downAt = 0;
+function onPadDown(e) {
+  e.preventDefault();
+  if (cube.phase === "run") { finishSolve(); return; }
+  downAt = performance.now();
+  cube.arm = true;
+  tickLabels();
+}
+function onPadUp() {
+  const held = performance.now() - downAt;
+  cube.arm = false;
+  if (cube.phase === "run") return;
+  if (held < 280) { tickLabels(); return; }
+  if (cube.phase === "idle") {
+    if (db.inspection) {
+      cube.phase = "inspect";
+      cube.i0 = performance.now();
+      cube.penalty = "ok";
+      loop();
+    } else startSolve();
+    return;
+  }
+  if (cube.phase === "inspect") {
+    const el = performance.now() - cube.i0;
+    if (el >= 17000) { cube.phase = "idle"; tickLabels(); return; }
+    cube.penalty = el >= 15000 ? "plus2" : "ok";
+    startSolve();
+  }
+}
+function startSolve() {
+  cube.phase = "run";
+  cube.t0 = performance.now();
+  loop();
+}
+function finishSolve() {
+  const ms = Math.round(performance.now() - cube.t0);
+  db.solves.push({
+    id: uid(), sessionId: db.sessionId, puzzle: "3x3", ms,
+    penalty: cube.penalty || "ok", scramble: cube.scramble, at: new Date().toISOString(), note: ""
+  });
+  save();
+  cube.phase = "idle";
+  cube.penalty = "ok";
+  freshScramble();
+  render();
+}
+function loop() {
+  cancelAnimationFrame(cube.raf);
+  const step = () => {
+    if (cube.phase === "inspect") {
+      const el = performance.now() - cube.i0;
+      if (el >= 17000) { cube.phase = "idle"; tickLabels(); return; }
+    }
+    tickLabels();
+    if (cube.phase === "run" || cube.phase === "inspect" || cube.arm) cube.raf = requestAnimationFrame(step);
+  };
+  cube.raf = requestAnimationFrame(step);
+}
+function tickLabels() {
+  const time = document.getElementById("time");
+  const phase = document.getElementById("phase");
+  const pad = document.getElementById("pad");
+  const clock = document.getElementById("clock");
+  if (clock) clock.textContent = clockStr(new Date());
+  if (view === "foco") paintPomo();
+  if (!time || !pad) return;
+  if (cube.phase === "run") {
+    time.textContent = formatMs(performance.now() - cube.t0);
+    phase.textContent = cube.penalty === "plus2" ? "Corriendo · ya lleva +2" : "Corriendo. Toca para parar.";
+    pad.className = "pad run";
+    pad.textContent = "Parar";
+  } else if (cube.phase === "inspect") {
+    const left = Math.max(0, 15000 - (performance.now() - cube.i0));
+    time.textContent = (left / 1000).toFixed(0);
+    phase.textContent = left <= 0 ? "+2 si sales ahora. A los 17 s es DNF." : "Inspección. Mantén y suelta para salir.";
+    pad.className = cube.arm && performance.now() - downAt > 280 ? "pad ready" : "pad inspect";
+    pad.textContent = cube.arm && performance.now() - downAt > 280 ? "Suelta" : "Inspección";
+  } else {
+    time.textContent = "0.00";
+    phase.textContent = db.inspection ? "Mantén para inspeccionar." : "Mantén y suelta para empezar.";
+    pad.className = cube.arm && performance.now() - downAt > 280 ? "pad ready" : "pad";
+    pad.textContent = cube.arm && performance.now() - downAt > 280 ? "Suelta" : "Listo";
+  }
+}
+
+function togglePomo() {
+  pomo.running = !pomo.running;
+  pomo.last = performance.now();
+  if (pomo.running) pomoLoop();
+  else render();
+}
+function pomoLoop() {
+  cancelAnimationFrame(pomo.raf);
+  const step = (t) => {
+    if (!pomo.running) return;
+    const dt = (t - pomo.last) / 1000;
+    pomo.last = t;
+    pomo.left -= dt;
+    if (pomo.left <= 0) { pomo.left = 0; completePomo(); return; }
+    paintPomo();
+    pomo.raf = requestAnimationFrame(step);
+  };
+  pomo.raf = requestAnimationFrame(step);
+}
+function paintPomo() {
+  const el = document.getElementById("pomo");
+  const label = document.getElementById("pomo-label");
+  if (!el) return;
+  const left = Math.max(0, Math.ceil(pomo.left));
+  const m = Math.floor(left / 60), s = left % 60;
+  el.textContent = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+  if (label) {
+    const name = pomo.phase === "focus" ? "Foco" : pomo.phase === "short" ? "Descanso" : "Descanso largo";
+    label.textContent = `${name} · ronda ${pomo.round}`;
+  }
+}
+function completePomo() {
+  pomo.running = false;
+  if (pomo.phase === "focus") {
+    db.pomos.push({ id: uid(), minutes: db.pomo.focus, at: new Date().toISOString(), label: "foco" });
+    save();
+    if (pomo.round >= db.pomo.rounds) {
+      pomo.phase = "long"; pomo.left = db.pomo.long * 60; pomo.round = 1;
+    } else {
+      pomo.phase = "short"; pomo.left = db.pomo.short * 60;
+    }
+  } else {
+    pomo.round = pomo.phase === "long" ? 1 : pomo.round + 1;
+    pomo.phase = "focus";
+    pomo.left = db.pomo.focus * 60;
+  }
+  render();
+}
+function skipPomo() { pomo.left = 0; completePomo(); }
+function resetPomo() {
+  pomo.running = false; pomo.phase = "focus"; pomo.round = 1; pomo.left = db.pomo.focus * 60; render();
+}
+
+function initDraw() {
+  const c = document.getElementById("draw");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  function pos(e) {
+    const r = c.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
+  }
+  c.onpointerdown = (e) => {
+    c.setPointerCapture(e.pointerId);
+    draw.current = { color: draw.eraser ? "#f3efe7" : draw.color, size: draw.eraser ? 18 : draw.size, pts: [pos(e)] };
+  };
+  c.onpointermove = (e) => {
+    if (!draw.current) return;
+    draw.current.pts.push(pos(e));
+    paintDraw();
+  };
+  c.onpointerup = () => {
+    if (draw.current) draw.strokes.push(draw.current);
+    draw.current = null;
+  };
+  paintDraw();
+}
+function paintDraw() {
+  const c = document.getElementById("draw");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#f3efe7";
+  ctx.fillRect(0, 0, c.width, c.height);
+  for (const s of draw.strokes.concat(draw.current ? [draw.current] : [])) {
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = s.size * (c.width / 800);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    s.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+    ctx.stroke();
+  }
+}
+
+function initCharts() {
+  drawCandles(document.getElementById("candles"));
+  drawBars(document.getElementById("bars"));
+}
+function daysBack(n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(dayKey(addDays(new Date(), -i)));
+  return out;
+}
+function drawCandles(c) {
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#10100e";
+  ctx.fillRect(0, 0, w, h);
+  const keys = daysBack(12);
+  const rows = keys.map((key) => {
+    const list = db.solves.filter((s) => dayKey(new Date(s.at)) === key && effectiveMs(s) != null)
+      .sort((a, b) => +new Date(a.at) - +new Date(b.at));
+    if (!list.length) return null;
+    const vals = list.map(effectiveMs);
+    return { key, o: vals[0], c: vals[vals.length-1], h: Math.max(...vals), l: Math.min(...vals) };
+  });
+  const nums = rows.flatMap((r) => r ? [r.h, r.l] : []);
+  if (!nums.length) {
+    ctx.fillStyle = "#8d887f";
+    ctx.font = "24px Outfit, sans-serif";
+    ctx.fillText("Todavía no hay solves para las velas.", 24, 80);
+    return;
+  }
+  const min = Math.min(...nums) * 0.9;
+  const max = Math.max(...nums) * 1.05;
+  const y = (v) => 30 + (1 - (v - min) / (max - min || 1)) * (h - 70);
+  const slot = (w - 40) / rows.length;
+  rows.forEach((r, i) => {
+    const x = 28 + i * slot + slot / 2;
+    ctx.fillStyle = "#8d887f";
+    ctx.font = "16px Outfit, sans-serif";
+    ctx.fillText(r ? r.key.slice(8) : "", x - 8, h - 16);
+    if (!r) return;
+    const up = r.c >= r.o;
+    ctx.strokeStyle = up ? "#f3efe7" : "#ff2d2d";
+    ctx.fillStyle = up ? "#f3efe7" : "#ff2d2d";
+    ctx.beginPath();
+    ctx.moveTo(x, y(r.h));
+    ctx.lineTo(x, y(r.l));
+    ctx.stroke();
+    const top = y(Math.max(r.o, r.c));
+    const bot = y(Math.min(r.o, r.c));
+    ctx.fillRect(x - 8, top, 16, Math.max(2, bot - top));
+  });
+}
+function drawBars(c) {
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.fillStyle = "#10100e";
+  ctx.fillRect(0, 0, w, h);
+  const keys = daysBack(10);
+  const vals = keys.map((k) => (db.detox.find((d) => d.date === k) || {}).screenMin || 0);
+  const max = Math.max(60, ...vals);
+  const slot = (w - 30) / vals.length;
+  vals.forEach((v, i) => {
+    const bh = (v / max) * (h - 50);
+    ctx.fillStyle = v > db.detoxGoal ? "#ff2d2d" : "#f3efe7";
+    ctx.fillRect(20 + i * slot, h - 28 - bh, slot * 0.55, bh);
+    ctx.fillStyle = "#8d887f";
+    ctx.font = "16px Outfit, sans-serif";
+    ctx.fillText(keys[i].slice(8), 20 + i * slot, h - 8);
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.repeat) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (view !== "cubo") return;
+  e.preventDefault();
+  onPadDown(e);
+});
+document.addEventListener("keyup", (e) => {
+  if (e.code !== "Space" || view !== "cubo") return;
+  onPadUp();
+});
+setInterval(() => { if (view === "hoy") tickLabels(); }, 1000);
+pomo.left = (db.pomo && db.pomo.focus ? db.pomo.focus : 25) * 60;
+if (!db.listenMin) db.listenMin = {};
+if (!db.draws) db.draws = [];
+if (!db.pomo) db.pomo = { focus: 25, short: 5, long: 15, rounds: 4 };
+render();
+</script>
+</body>
+</html>
